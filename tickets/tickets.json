@@ -1,0 +1,68 @@
+[
+    {
+        "id": "T0001",
+        "ts": 1778252230,
+        "timestamp": "08.05.2026 16:57:10",
+        "type": "auto",
+        "description": "Automatisch erkannter JS-Fehler",
+        "gameState": {
+            "topic": "Punkt vor Strich",
+            "stage": "Erste Schritte",
+            "question": "19 − 5 × 4 = ?",
+            "answer": "-1",
+            "format": "input",
+            "stufe": 0
+        },
+        "errorInfo": {
+            "message": "Uncaught TypeError: Cannot read properties of undefined (reading 'some')",
+            "source": "https:\/\/webhostjobsuche.bplaced.net\/mathe-trainer\/js\/game.js",
+            "line": 473,
+            "col": 42
+        },
+        "resolved": false
+    },
+    {
+        "id": "T0002",
+        "ts": 1778323335,
+        "timestamp": "09.05.2026 12:42:15",
+        "type": "auto",
+        "description": "Automatisch erkannter JS-Fehler",
+        "gameState": {
+            "topic": "Schwächen üben",
+            "stage": "Schwächen üben",
+            "question": "5 MB = wie viele kB? (Dezimalsystem)",
+            "answer": "5000",
+            "format": "mc4",
+            "stufe": 0
+        },
+        "errorInfo": {
+            "message": "TypeError: can't access property \"classList\", document.getElementById(...) is null",
+            "source": "https:\/\/webhostjobsuche.bplaced.net\/mathe-trainer\/js\/ui.js",
+            "line": 7,
+            "col": 12
+        },
+        "resolved": false
+    },
+    {
+        "id": "T0003",
+        "ts": 1778351895,
+        "timestamp": "09.05.2026 20:38:15",
+        "type": "auto",
+        "description": "Automatisch erkannter JS-Fehler",
+        "gameState": {
+            "topic": "Grundrechnen",
+            "stage": "Zahlen bis 50",
+            "question": "63 − 29 = ?",
+            "answer": "34",
+            "format": "input",
+            "stufe": 0
+        },
+        "errorInfo": {
+            "message": "Uncaught TypeError: Cannot read properties of undefined (reading 'some')",
+            "source": "https:\/\/webhostjobsuche.bplaced.net\/mathe-trainer\/js\/game.js",
+            "line": 473,
+            "col": 42
+        },
+        "resolved": false
+    }
+]

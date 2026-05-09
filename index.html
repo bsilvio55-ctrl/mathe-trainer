@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Mathe-Trainer</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="manifest" href="/mathe-trainer/manifest.json">
+<link rel="apple-touch-icon" href="/mathe-trainer/icons/apple-touch-icon.png">
+<link rel="icon" type="image/x-icon" href="/mathe-trainer/favicon.ico">
+<meta name="theme-color" content="#a78bfa">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mathe-Trainer">
+<link rel="stylesheet" href="css/style.css?v=1.0">
+</head>
+<body>
+
+<!-- ══ SETUP ══════════════════════════════════════════════ -->
+<div id="screen-setup" class="screen active">
+  <div class="setup-box">
+    <div class="setup-icon">🧮</div>
+    <div class="setup-title">Willkommen!</div>
+    <div class="setup-sub">Wie darf ich dich nennen?</div>
+    <div class="setup-label">Dein Name</div>
+    <input class="setup-input" id="setup-name" type="text" maxlength="18" placeholder="Name eingeben…">
+    <div class="setup-label">Ich bin …</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px" id="gender-grid">
+      <button class="gender-btn sel" id="gb-m" onclick="selectGender('m')">👦 Männlich</button>
+      <button class="gender-btn" id="gb-f" onclick="selectGender('f')">👧 Weiblich</button>
+    </div>
+    <div class="setup-label">Wähle deinen Avatar</div>
+    <div class="avatar-grid" id="avatar-grid"></div>
+    <!-- Motivations-Block -->
+    <div style="background:linear-gradient(135deg,rgba(167,139,250,.1),rgba(245,166,35,.08));border:1px solid rgba(167,139,250,.2);border-radius:14px;padding:16px 18px;margin-bottom:16px;display:flex;flex-direction:column;gap:8px">
+      <div style="font-size:15px;font-weight:900;color:var(--text);margin-bottom:2px">🌟 Du kannst alles schaffen!</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.5">🏆 Verbessere deinen Highscore und zeig anderen, wie gut du bist!</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.5">🎯 Schalte tolle Erfolge frei — einer nach dem anderen!</div>
+      <div style="font-size:13px;color:var(--text2);line-height:1.5">📜 Schließe alles ab und erhalte deine ganz persönliche Urkunde!</div>
+      <div style="border-top:1px solid rgba(255,255,255,.08);margin-top:6px;padding-top:10px">
+        <div style="font-size:12px;font-weight:800;color:var(--text3);margin-bottom:8px">📤 Zeige es anderen!</div>
+        <button onclick="shareApp()" style="width:100%;background:rgba(167,139,250,.15);border:1px solid rgba(167,139,250,.3);border-radius:10px;color:var(--purple);font-family:var(--fh);font-size:13px;font-weight:800;padding:10px;cursor:pointer" id="share-btn">📤 App teilen</button>
+      </div>
+    </div>
+    <button class="setup-btn" id="setup-go">Los geht's! 🚀</button>
+  </div>
+</div>
+
+<!-- ══ HOME ═══════════════════════════════════════════════ -->
+<div id="screen-home" class="screen">
+  <div class="home-hero">
+    <div class="hero-row">
+      <div class="hero-avatar" id="home-avatar">🐱</div>
+      <div style="flex:1">
+        <div class="hero-greeting" id="home-greeting">Hallo!</div>
+        <div class="hero-name" id="home-name">–</div>
+      </div>
+      <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()">🌙</button>
+    </div>
+    <div class="level-card-home">
+      <div class="lc-top">
+        <div class="lc-name" id="home-lv-name">Zähler 🌱</div>
+        <div class="lc-pts" id="home-lv-pts">0 / 50 Pkt.</div>
+      </div>
+      <div class="bar-bg"><div class="bar-fill" id="home-lv-bar" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="stats-strip">
+    <div class="stat-box"><div class="sv" id="h-pts" style="color:var(--accent)">0</div><div class="sl">Punkte</div></div>
+    <div class="stat-box"><div class="sv" id="h-correct" style="color:var(--green)">0</div><div class="sl">Richtig</div></div>
+    <div class="stat-box"><div class="sv" id="h-streak" style="color:var(--purple)">0</div><div class="sl">Beste Serie</div></div>
+  </div>
+  <div class="sec-head">
+    <div class="sec-title">Lernbereiche</div>
+    <div class="sec-link" onclick="showScreen('lernpass')">Lernpass →</div>
+  </div>
+  <div class="topic-list" id="topic-list"></div>
+  <div style="padding:0 18px 8px">
+    <button onclick="if(confirm('Wirklich alles zurücksetzen? Alle Fortschritte, Punkte und Errungenschaften gehen verloren.')){resetAll()}" style="width:100%;background:transparent;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--text3);font-family:var(--fb);font-size:13px;font-weight:700;padding:12px;cursor:pointer">⚠️ Spiel neu starten</button>
+    <button onclick="if(confirm('App aktualisieren? Die Seite wird neu geladen.')){location.reload(true)}" style="width:100%;background:transparent;border:1px solid var(--border);border-radius:var(--r-sm);color:var(--text3);font-family:var(--fb);font-size:13px;font-weight:700;padding:12px;cursor:pointer;margin-top:8px">🔄 App aktualisieren</button>
+  </div>
+</div>
+
+<!-- ══ LERNPASS ════════════════════════════════════════════ -->
+<div id="screen-lernpass" class="screen">
+  <div class="topbar">
+    <div class="topbar-back" onclick="showScreen('home')">‹</div>
+    <div class="topbar-title">Mein Lernpass</div>
+  </div>
+  <div class="lp-content" id="lp-content"></div>
+</div>
+
+<!-- ══ GLOBALER HIGHSCORE ══════════════════════════════════ -->
+<div id="screen-highscore" class="screen">
+  <div class="topbar">
+    <div class="topbar-back" onclick="showScreen('home')">‹</div>
+    <div class="topbar-title">🏆 Weltrangliste</div>
+  </div>
+  <div class="ghs-content" id="ghs-content"></div>
+</div>
+
+<!-- ══ TOPIC / STAGE SELECT ════════════════════════════════ -->
+<div id="screen-topic" class="screen">
+  <div class="topbar">
+    <div class="topbar-back" onclick="showScreen('home')">‹</div>
+    <div class="topbar-title" id="topic-screen-title">Aufgaben wählen</div>
+    <div class="topbar-pts" id="topic-pts">0 Pkt.</div>
+  </div>
+  <div class="stage-cards" id="stage-cards"></div>
+</div>
+
+<!-- ══ GAME ════════════════════════════════════════════════ -->
+<div id="screen-game" class="screen">
+  <div class="game-header">
+    <div class="g-back" id="g-back">‹</div>
+    <div class="g-info">
+      <div class="g-cat" id="g-cat">–</div>
+      <div class="g-pts"><span id="g-pts">0</span> Punkte</div>
+    </div>
+    <div class="streak-pill" id="streak-pill">🔥 <span id="streak-num">0</span></div>
+    <button class="g-quit-btn" id="g-quit-btn" onclick="quitGame()" title="Beenden & speichern">💾 Beenden</button>
+    <button class="g-ticket-btn" id="g-ticket-btn" onclick="openTicket()" title="Fehler melden">🐛</button>
+  </div>
+  <div class="stage-progress-bar"><div class="stage-progress-fill" id="stage-prog-fill" style="width:0%"></div></div>
+  <div id="speed-ui" style="display:none">
+    <div class="speed-clock">
+      <div class="speed-clock-lbl">⚡ Zeit</div>
+      <div class="speed-clock-val" id="speed-clock-val">0:00</div>
+      <div class="speed-progress-txt" id="speed-prog-txt">0 / 10</div>
+    </div>
+  </div>
+  <div class="pdots" id="pdots"></div>
+  <div class="q-area" id="q-area"></div>
+  <div class="speed-penalty" id="speed-penalty">Übersprungen ⏭</div>
+</div>
+
+<!-- ══ FORMEL-KÄRTCHEN OVERLAY ═══════════════════════════════ -->
+<div class="formula-overlay" id="formula-overlay">
+  <div class="formula-box" id="formula-box"></div>
+</div>
+
+<!-- ══ STAGE COMPLETE OVERLAY ═════════════════════════════ -->
+<div class="stage-complete" id="stage-complete">
+  <div class="sc-box">
+    <div class="sc-big-icon" id="sc-icon">🏆</div>
+    <div class="sc-big-title" id="sc-title">Stufe geschafft!</div>
+    <div class="sc-big-sub" id="sc-sub">Du hast diese Lernstufe abgeschlossen!</div>
+    <div class="sc-stats-row">
+      <div class="sc-stat"><div class="sv" id="sc-pts" style="color:var(--accent)">0</div><div class="sl">Punkte</div></div>
+      <div class="sc-stat"><div class="sv" id="sc-correct" style="color:var(--green)">0</div><div class="sl">Richtig</div></div>
+      <div class="sc-stat"><div class="sv" id="sc-acc" style="color:var(--purple)">0%</div><div class="sl">Trefferq.</div></div>
+    </div>
+    <button class="sc-next-btn" id="sc-next-btn">Weiter →</button>
+    <div class="sc-speed-prompt" id="sc-speed-prompt" style="display:none">
+      <div class="sc-speed-prompt-text">⚡ Jetzt eine Speed-Runde versuchen?</div>
+      <div class="sc-speed-prompt-sub">10 Fragen so schnell wie möglich — deine Zeit kommt in die Rangliste!</div>
+      <div class="sc-speed-prompt-btns">
+        <button class="sc-speed-yes" id="sc-speed-yes">⚡ Jetzt starten!</button>
+        <button class="sc-speed-no" id="sc-speed-no">Später</button>
+      </div>
+    </div>
+    <button class="sc-home-btn" onclick="closeStageComplete(); showScreen('home')">Zurück zur Übersicht</button>
+  </div>
+</div>
+
+<!-- ══ SPEED COMPLETE OVERLAY ═════════════════════════════ -->
+<div class="speed-complete" id="speed-complete">
+  <div class="speed-box">
+    <div style="font-size:48px;text-align:center;margin-bottom:8px" id="speed-result-icon">⚡</div>
+    <div class="speed-box-title" id="speed-box-title">Speed-Runde!</div>
+    <div class="speed-box-sub" id="speed-box-sub">10 richtige Antworten</div>
+    <div class="speed-result-big">
+      <div class="speed-time-display" id="speed-time-display">0:00</div>
+      <div class="speed-time-lbl">deine Zeit</div>
+      <div id="speed-record-badge" style="margin-top:8px"></div>
+    </div>
+    <div style="font-size:12px;font-weight:800;color:var(--text3);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Bestzeiten</div>
+    <div class="hs-list" id="hs-list"></div>
+    <div id="speed-overtake" style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px"></div>
+    <div class="speed-btn-row">
+      <button class="speed-retry-btn" id="speed-retry-btn">⚡ Nochmal versuchen</button>
+      <button class="speed-home-btn" onclick="closeSpeedComplete(); showScreen('home')">Zurück zur Übersicht</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ BOTTOM NAV ══════════════════════════════════════════ -->
+<div class="bottom-nav" id="bottom-nav">
+  <button class="nb active" id="nav-home" onclick="showScreen('home')">
+    <div class="ni">🏠</div><div class="nl">Start</div>
+  </button>
+  <button class="nb" id="nav-lernpass" onclick="showScreen('lernpass')">
+    <div class="ni">📋</div><div class="nl">Lernpass</div>
+  </button>
+  <button class="nb" id="nav-highscore" onclick="showScreen('highscore')">
+    <div class="ni">🏆</div><div class="nl">Rangliste</div>
+  </button>
+</div>
+
+<canvas id="confetti-c"></canvas>
+<div class="toast" id="toast">
+  <div class="toast-emoji" id="t-emoji">🎉</div>
+  <div class="toast-title" id="t-title">Super!</div>
+  <div class="toast-msg" id="t-msg"></div>
+</div>
+
+<!-- ══ DATENBANKEN (zuerst laden!) ════════════════════════════ -->
+<script src="data/units_def.js?v=1.0"></script>
+<script src="data/units.js?v=1.0"></script>
+<script src="data/pct.js?v=1.0"></script>
+<script src="data/time.js?v=1.0"></script>
+<script src="data/geo.js?v=1.0"></script>
+<script src="data/roman.js?v=1.0"></script>
+<script src="data/pvs.js?v=1.0"></script>
+<script src="data/mixed.js?v=1.0"></script>
+<script src="data/alltag.js?v=1.0"></script>
+<script src="data/brueche.js?v=1.0"></script>
+
+
+<!-- ══ LEGEND-OVERLAY ══════════════════════════════════════ -->
+<div id="legend-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.85);backdrop-filter:blur(6px);z-index:9500;align-items:center;justify-content:center;padding:20px">
+  <div style="background:linear-gradient(135deg,#1e2130,#242838);border:2px solid rgba(245,166,35,.5);border-radius:24px;padding:32px 24px;max-width:400px;width:100%;text-align:center;display:flex;flex-direction:column;gap:16px">
+    <div style="font-size:56px">🏆</div>
+    <div style="font-size:22px;font-weight:900;color:var(--accent)">Alles geschafft!</div>
+    <div style="font-size:14px;color:var(--text2);line-height:1.5">Du hast alle Kategorien auf allen Stufen abgeschlossen.<br>Herzlichen Glückwunsch — hier ist deine Urkunde!</div>
+    <button onclick="downloadUrkunde()" style="background:linear-gradient(135deg,var(--accent),var(--yellow));border:none;border-radius:14px;color:#000;font-size:16px;font-weight:900;padding:14px 24px;cursor:pointer;margin-top:4px">📜 Urkunde herunterladen</button>
+    <button onclick="closeLegendOverlay()" style="background:transparent;border:1px solid var(--border);border-radius:14px;color:var(--text3);font-size:14px;font-weight:700;padding:11px 20px;cursor:pointer">Später</button>
+  </div>
+</div>
+
+<!-- ══ TICKET-OVERLAY ═══════════════════════════════════════ -->
+<div class="ticket-overlay" id="ticket-overlay" style="display:none" onclick="if(event.target===this)closeTicket()">
+  <div class="ticket-modal">
+    <div class="ticket-modal-title">🐛 Fehler melden</div>
+    <div class="ticket-modal-sub">Was ist passiert? Beschreibe kurz das Problem.</div>
+    <textarea class="ticket-textarea" id="ticket-desc" placeholder="z.B. &quot;Die Antwort war richtig, wurde aber als falsch gewertet&quot;" maxlength="500" rows="4"></textarea>
+    <div class="ticket-charcount"><span id="ticket-chars">0</span>/500</div>
+    <div class="ticket-btns">
+      <button class="ticket-cancel-btn" onclick="closeTicket()">Abbrechen</button>
+      <button class="ticket-send-btn" id="ticket-send-btn" onclick="submitTicket()">🐛 Senden</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/config.js?v=1.0"></script>
+<script src="js/save.js?v=1.0"></script>
+<script src="js/ui.js?v=1.0"></script>
+<script src="js/questions.js?v=1.0"></script>
+<script src="js/game.js?v=1.0"></script>
+<script src="js/utils.js?v=1.0"></script>
+<script src="js/highscore.js?v=1.0"></script>
+<script src="js/tickets.js?v=1.0"></script>
+
+<script>
+/* ── Service Worker registrieren ── */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/mathe-trainer/service-worker.js')
+      .then(reg => {
+        // Prüfen ob ein Update verfügbar ist
+        reg.addEventListener('updatefound', () => {
+          const newWorker = reg.installing;
+          newWorker.addEventListener('statechange', () => {
+            if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+              // Neue Version verfügbar — automatisch aktivieren
+              newWorker.postMessage('skipWaiting');
+              window.location.reload();
+            }
+          });
+        });
+      })
+      .catch(err => console.warn('SW Registrierung fehlgeschlagen:', err));
+  });
+}
+</script>
+
+</body>
+</html>

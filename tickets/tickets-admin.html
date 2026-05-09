@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mathe-Trainer — Ticket-Admin</title>
+<style>
+  :root {
+    --bg:      #0f1117;
+    --bg2:     #181b24;
+    --bg3:     #1e2130;
+    --card:    #242838;
+    --border:  #2e3347;
+    --text:    #e8eaf6;
+    --text2:   #9ca3c0;
+    --text3:   #6b7491;
+    --green:   #52d68a;
+    --red:     #ff6b6b;
+    --yellow:  #f5a623;
+    --purple:  #a78bfa;
+    --blue:    #38bdf8;
+    --r:       12px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; min-height: 100vh; padding: 24px 16px; }
+
+  h1 { font-size: 22px; font-weight: 900; margin-bottom: 4px; }
+  .sub { color: var(--text3); font-size: 13px; margin-bottom: 24px; }
+
+  /* Stats */
+  .stats { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+  .stat { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 14px 20px; min-width: 110px; }
+  .stat-val { font-size: 28px; font-weight: 900; }
+  .stat-label { font-size: 12px; color: var(--text3); font-weight: 700; margin-top: 2px; }
+  .stat.open   .stat-val { color: var(--yellow); }
+  .stat.done   .stat-val { color: var(--green); }
+  .stat.auto   .stat-val { color: var(--red); }
+
+  /* Filter-Leiste */
+  .filters { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .filter-btn { background: var(--bg2); border: 1px solid var(--border); border-radius: 20px;
+    color: var(--text2); font-size: 13px; font-weight: 700; padding: 7px 16px; cursor: pointer; transition: all .15s; }
+  .filter-btn:hover { border-color: var(--purple); color: var(--text); }
+  .filter-btn.active { background: var(--purple); border-color: var(--purple); color: #fff; }
+
+  /* Ticket-Liste */
+  .tickets { display: flex; flex-direction: column; gap: 12px; }
+
+  .ticket { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 16px; transition: border-color .15s; }
+  .ticket.resolved { opacity: 0.5; }
+  .ticket:hover { border-color: var(--purple); }
+
+  .t-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .t-id { font-size: 12px; font-weight: 900; color: var(--text3); font-family: monospace; }
+  .t-type { font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 20px; }
+  .t-type.manual { background: rgba(56,189,248,.15); color: var(--blue); border: 1px solid rgba(56,189,248,.3); }
+  .t-type.auto   { background: rgba(255,107,107,.15); color: var(--red);  border: 1px solid rgba(255,107,107,.3); }
+  .t-resolved-badge { font-size: 11px; font-weight: 800; color: var(--green); background: rgba(82,214,138,.1); border: 1px solid rgba(82,214,138,.25); border-radius: 20px; padding: 3px 9px; }
+  .t-ts { font-size: 12px; color: var(--text3); margin-left: auto; }
+
+  .t-desc { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 10px; line-height: 1.4; }
+
+  .t-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .t-tag { font-size: 11px; font-weight: 700; background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 8px; padding: 4px 10px; color: var(--text2); }
+
+  .t-question { background: var(--bg3); border-left: 3px solid var(--purple); border-radius: 6px;
+    padding: 10px 14px; font-size: 13px; color: var(--text2); margin-bottom: 10px; white-space: pre-wrap; }
+
+  .t-error { background: rgba(255,107,107,.07); border-left: 3px solid var(--red); border-radius: 6px;
+    padding: 10px 14px; font-size: 12px; color: var(--red); margin-bottom: 10px; font-family: monospace; word-break: break-all; }
+
+  .t-actions { display: flex; gap: 8px; }
+  .resolve-btn { background: rgba(82,214,138,.12); border: 1px solid rgba(82,214,138,.3); border-radius: 8px;
+    color: var(--green); font-size: 13px; font-weight: 800; padding: 7px 16px; cursor: pointer; transition: all .15s; }
+  .resolve-btn:hover { background: rgba(82,214,138,.25); }
+  .resolve-btn:disabled { opacity: 0.4; cursor: default; }
+
+  .empty { text-align: center; padding: 60px 20px; color: var(--text3); font-size: 15px; }
+  .loading { text-align: center; padding: 40px; color: var(--text3); }
+
+  .refresh-btn { background: var(--bg2); border: 1px solid var(--border); border-radius: 8px;
+    color: var(--text2); font-size: 13px; font-weight: 700; padding: 7px 14px; cursor: pointer; margin-left: auto; }
+  .refresh-btn:hover { border-color: var(--purple); color: var(--text); }
+  .top-row { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; }
+</style>
+</head>
+<body>
+
+<h1>🎫 Ticket-Admin</h1>
+<div class="sub" id="last-updated">Lade …</div>
+
+<div class="stats">
+  <div class="stat total">
+    <div class="stat-val" id="s-total">–</div>
+    <div class="stat-label">Gesamt</div>
+  </div>
+  <div class="stat open">
+    <div class="stat-val" id="s-open">–</div>
+    <div class="stat-label">Offen</div>
+  </div>
+  <div class="stat done">
+    <div class="stat-val" id="s-done">–</div>
+    <div class="stat-label">Erledigt</div>
+  </div>
+  <div class="stat auto">
+    <div class="stat-val" id="s-auto">–</div>
+    <div class="stat-label">Auto-Fehler</div>
+  </div>
+</div>
+
+<div class="top-row">
+  <div class="filters">
+    <button class="filter-btn active" data-filter="open">🔴 Offen</button>
+    <button class="filter-btn" data-filter="all">📋 Alle</button>
+    <button class="filter-btn" data-filter="auto">⚡ Auto</button>
+    <button class="filter-btn" data-filter="manual">✍️ Manuell</button>
+    <button class="filter-btn" data-filter="resolved">✅ Erledigt</button>
+  </div>
+  <button class="refresh-btn" onclick="load()">🔄 Aktualisieren</button>
+</div>
+
+<div class="tickets" id="tickets-list">
+  <div class="loading">⏳ Lade Tickets …</div>
+</div>
+
+<script>
+const API = 'tickets.php';
+let currentFilter = 'open';
+let allData = null;
+
+async function load() {
+  document.getElementById('tickets-list').innerHTML = '<div class="loading">⏳ Lade …</div>';
+  try {
+    const r = await fetch(API + '?action=list&filter=' + currentFilter + '&sort=desc');
+    const data = await r.json();
+    allData = data;
+    render(data);
+  } catch(e) {
+    document.getElementById('tickets-list').innerHTML = '<div class="empty">⚠️ Fehler beim Laden der Tickets.</div>';
+  }
+}
+
+function render(data) {
+  document.getElementById('s-total').textContent = data.total ?? 0;
+  document.getElementById('s-open').textContent  = data.open  ?? 0;
+  document.getElementById('s-done').textContent  = data.resolved ?? 0;
+
+  // Auto-Tickets zählen aus vollem Datensatz (nur aus gefilterten anzeigen)
+  const autoCount = (data.tickets ?? []).filter(t => t.type === 'auto').length;
+  document.getElementById('s-auto').textContent = currentFilter === 'all' ? autoCount : (data.total !== undefined ? '?' : 0);
+
+  document.getElementById('last-updated').textContent = 'Zuletzt: ' + (data.updated ?? '');
+
+  const list = document.getElementById('tickets-list');
+  const tickets = data.tickets ?? [];
+
+  if (tickets.length === 0) {
+    list.innerHTML = '<div class="empty">✅ Keine Tickets in dieser Ansicht.</div>';
+    return;
+  }
+
+  list.innerHTML = tickets.map(t => renderTicket(t)).join('');
+}
+
+function renderTicket(t) {
+  const gs = t.gameState ?? {};
+  const ei = t.errorInfo ?? {};
+  const resolved = t.resolved;
+
+  const metaTags = [
+    gs.topic  ? `📚 ${esc(gs.topic)}`  : '',
+    gs.stage  ? `🎯 ${esc(gs.stage)}`  : '',
+    gs.format ? `⌨ ${esc(gs.format)}`  : '',
+    gs.stufe  ? `Stufe ${gs.stufe}`     : '',
+  ].filter(Boolean).map(s => `<div class="t-tag">${s}</div>`).join('');
+
+  const questionBlock = gs.question
+    ? `<div class="t-question">${esc(gs.question)}${gs.answer ? '\n\nGegebene Antwort: ' + esc(gs.answer) : ''}</div>`
+    : '';
+
+  const errorBlock = ei.message
+    ? `<div class="t-error">❌ ${esc(ei.message)}<br>${esc(ei.source)} · Zeile ${ei.line}</div>`
+    : '';
+
+  const resolvedBadge = resolved
+    ? `<span class="t-resolved-badge">✅ Erledigt${t.resolvedAt ? ' · ' + t.resolvedAt : ''}</span>`
+    : '';
+
+  return `
+    <div class="ticket ${resolved ? 'resolved' : ''}" id="ticket-${t.id}">
+      <div class="t-header">
+        <span class="t-id">${esc(t.id)}</span>
+        <span class="t-type ${t.type}">${t.type === 'auto' ? '⚡ Auto' : '✍️ Manuell'}</span>
+        ${resolvedBadge}
+        <span class="t-ts">${esc(t.timestamp ?? '')}</span>
+      </div>
+      ${t.description ? `<div class="t-desc">${esc(t.description)}</div>` : ''}
+      ${metaTags ? `<div class="t-meta">${metaTags}</div>` : ''}
+      ${questionBlock}
+      ${errorBlock}
+      ${!resolved ? `<div class="t-actions">
+        <button class="resolve-btn" onclick="resolve('${t.id}', this)">✅ Als erledigt markieren</button>
+      </div>` : ''}
+    </div>`;
+}
+
+async function resolve(id, btn) {
+  btn.disabled = true;
+  btn.textContent = '…';
+  try {
+    const r = await fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'resolve', id })
+    });
+    const data = await r.json();
+    if (data.ok) {
+      // Element aus DOM entfernen wenn Filter = open
+      if (currentFilter === 'open') {
+        document.getElementById('ticket-' + id)?.remove();
+        const s = document.getElementById('s-open');
+        s.textContent = Math.max(0, parseInt(s.textContent) - 1);
+        if (document.getElementById('tickets-list').children.length === 0) {
+          document.getElementById('tickets-list').innerHTML = '<div class="empty">✅ Keine offenen Tickets.</div>';
+        }
+      } else {
+        load();
+      }
+    }
+  } catch(e) {
+    btn.disabled = false;
+    btn.textContent = '✅ Als erledigt markieren';
+  }
+}
+
+function esc(s) {
+  return String(s ?? '')
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// Filter-Buttons
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.filter;
+    load();
+  });
+});
+
+// Initiales Laden
+load();
+</script>
+</body>
+</html>

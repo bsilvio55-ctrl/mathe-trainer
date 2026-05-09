@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mathe-Trainer — Urkunde</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;600;700;800&display=swap');
+
+  :root {
+    --gold:   #f5a623;
+    --gold2:  #ffd166;
+    --dark:   #1a1a2e;
+    --darker: #12121e;
+    --text:   #f0e6d3;
+    --text2:  #c8b89a;
+    --green:  #52d68a;
+    --border: rgba(245,166,35,.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--darker);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 24px 16px 48px;
+  }
+
+  .actions {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .btn {
+    background: var(--gold);
+    border: none;
+    border-radius: 12px;
+    color: #000;
+    font-size: 15px;
+    font-weight: 800;
+    padding: 12px 24px;
+    cursor: pointer;
+  }
+  .btn.secondary {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text2);
+  }
+
+  /* ── Urkunde ── */
+  #urkunde {
+    background: linear-gradient(160deg, #1e1830 0%, #1a2040 50%, #1e1830 100%);
+    border: 3px solid var(--gold);
+    border-radius: 24px;
+    width: 100%;
+    max-width: 620px;
+    padding: 48px 40px;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 80px rgba(245,166,35,.15), inset 0 0 60px rgba(245,166,35,.04);
+  }
+
+  /* Eck-Ornamente */
+  #urkunde::before, #urkunde::after {
+    content: '✦';
+    position: absolute;
+    font-size: 28px;
+    color: rgba(245,166,35,.25);
+  }
+  #urkunde::before { top: 16px; left: 20px; }
+  #urkunde::after  { bottom: 16px; right: 20px; }
+
+  .corner-br { position:absolute; bottom:16px; left:20px;  font-size:28px; color:rgba(245,166,35,.25); }
+  .corner-tr { position:absolute; top:16px;    right:20px; font-size:28px; color:rgba(245,166,35,.25); }
+
+  /* Header */
+  .u-header { text-align: center; margin-bottom: 36px; }
+  .u-logo   { font-size: 52px; margin-bottom: 8px; }
+  .u-label  {
+    font-size: 12px; font-weight: 800; letter-spacing: .2em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 16px;
+  }
+  .u-title  {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 32px; font-weight: 900; color: var(--gold2);
+    line-height: 1.2; margin-bottom: 8px;
+  }
+  .u-sub { font-size: 14px; color: var(--text2); }
+
+  /* Divider */
+  .divider {
+    display: flex; align-items: center; gap: 12px; margin: 24px 0;
+  }
+  .divider::before, .divider::after {
+    content: ''; flex: 1;
+    height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .divider-icon { font-size: 18px; color: var(--gold); }
+
+  /* Name */
+  .u-name-block { text-align: center; margin-bottom: 24px; }
+  .u-name-label { font-size: 12px; font-weight: 700; color: var(--text2); letter-spacing:.1em; text-transform:uppercase; margin-bottom:6px; }
+  .u-avatar { font-size: 36px; margin-bottom: 4px; }
+  .u-name   {
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: 28px; font-weight: 700; color: var(--gold2);
+  }
+
+  /* Stats */
+  .u-stats { display: flex; gap: 12px; justify-content: center; margin-bottom: 28px; flex-wrap: wrap; }
+  .u-stat  {
+    background: rgba(245,166,35,.08); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 20px; text-align: center; min-width: 100px;
+  }
+  .u-stat-val   { font-size: 22px; font-weight: 900; color: var(--gold); }
+  .u-stat-label { font-size: 11px; font-weight: 700; color: var(--text2); margin-top: 3px; text-transform: uppercase; letter-spacing: .08em; }
+
+  /* Kategorien */
+  .u-topics-title {
+    font-size: 11px; font-weight: 800; letter-spacing: .12em;
+    text-transform: uppercase; color: var(--text2); margin-bottom: 12px;
+  }
+  .u-topics { display: flex; flex-direction: column; gap: 7px; margin-bottom: 24px; }
+  .u-topic  {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(255,255,255,.03); border: 1px solid rgba(255,255,255,.06);
+    border-radius: 10px; padding: 8px 14px;
+  }
+  .u-topic-icon  { font-size: 18px; width: 26px; text-align: center; flex-shrink: 0; }
+  .u-topic-name  { flex: 1; font-size: 13px; font-weight: 700; color: var(--text); }
+  .u-topic-acc   { font-size: 12px; font-weight: 800; color: var(--green); }
+  .u-topic-check { font-size: 16px; margin-left: 4px; }
+
+  /* Speed */
+  .u-speeds { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .u-speed  {
+    background: rgba(82,214,138,.08); border: 1px solid rgba(82,214,138,.2);
+    border-radius: 10px; padding: 8px 14px;
+  }
+  .u-speed-label { font-size: 11px; font-weight: 700; color: var(--text2); }
+  .u-speed-val   { font-size: 14px; font-weight: 900; color: var(--green); }
+
+  /* Footer */
+  .u-footer { text-align: center; }
+  .u-date   { font-size: 13px; color: var(--text2); margin-bottom: 8px; }
+  .u-seal   { font-size: 36px; }
+  .u-seal-txt { font-size: 11px; color: var(--gold); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; margin-top: 4px; }
+
+  /* Druck */
+  @media print {
+    body { background: #fff; padding: 0; }
+    .actions { display: none; }
+    #urkunde {
+      background: #fff !important;
+      border-color: #c8a000 !important;
+      box-shadow: none !important;
+      color: #1a1a1a !important;
+      max-width: 100%;
+      border-radius: 0;
+    }
+    .u-title, .u-name { color: #8b6914 !important; }
+    .u-stat { background: #fffbf0 !important; border-color: #e8d080 !important; }
+    .u-topic { background: #f8f8f8 !important; border-color: #ddd !important; }
+    .u-stat-val, .u-topic-acc, .u-speed-val, .u-label, .u-seal-txt { color: #8b6914 !important; }
+    .u-stat-label, .u-topic-name, .u-name-label, .u-date, .u-sub { color: #555 !important; }
+    .corner-br, .corner-tr { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="actions">
+  <button class="btn" onclick="window.print()">🖨️ Drucken / Als PDF speichern</button>
+  <button class="btn secondary" onclick="window.close()">✕ Schließen</button>
+</div>
+
+<div id="urkunde">
+  <span class="corner-br">✦</span>
+  <span class="corner-tr">✦</span>
+
+  <div class="u-header">
+    <div class="u-logo">🏆</div>
+    <div class="u-label">Mathe-Trainer · Abschluss-Urkunde</div>
+    <div class="u-title">Alles geschafft!</div>
+    <div class="u-sub">Hat alle Kategorien auf allen Stufen erfolgreich abgeschlossen</div>
+  </div>
+
+  <div class="divider"><span class="divider-icon">✦</span></div>
+
+  <div class="u-name-block">
+    <div class="u-name-label">Ausgestellt für</div>
+    <div class="u-avatar" id="u-avatar">🧑</div>
+    <div class="u-name" id="u-name">–</div>
+  </div>
+
+  <div class="u-stats" id="u-stats"></div>
+
+  <div class="divider"><span class="divider-icon">📚</span></div>
+
+  <div class="u-topics-title">Abgeschlossene Kategorien</div>
+  <div class="u-topics" id="u-topics"></div>
+
+  <div id="u-speeds-wrap" style="display:none">
+    <div class="divider"><span class="divider-icon">⚡</span></div>
+    <div class="u-topics-title">Speed-Bestzeiten</div>
+    <div class="u-speeds" id="u-speeds"></div>
+  </div>
+
+  <div class="divider"><span class="divider-icon">✦</span></div>
+
+  <div class="u-footer">
+    <div class="u-date" id="u-date">–</div>
+    <div class="u-seal">🎖️</div>
+    <div class="u-seal-txt">Mathe-Trainer · Offizieller Abschluss</div>
+  </div>
+</div>
+
+<script>
+function fmtTime(ms) {
+  const s = Math.floor(ms / 1000);
+  const m = Math.floor(s / 60);
+  const cs = Math.floor((ms % 1000) / 10);
+  return m + ':' + String(s % 60).padStart(2,'0') + '.' + String(cs).padStart(2,'0');
+}
+
+function init() {
+  const p = new URLSearchParams(location.search);
+  const name   = p.get('name')   || 'Unbekannt';
+  const avatar = p.get('avatar') || '🧑';
+  const date   = p.get('date')   || new Date().toLocaleDateString('de-DE');
+  const pts    = parseInt(p.get('pts')  || '0');
+  const acc    = parseInt(p.get('acc')  || '0');
+  let topics = [], speeds = [];
+  try { topics = JSON.parse(p.get('topics') || '[]'); } catch(e){}
+  try { speeds = JSON.parse(p.get('speeds') || '[]'); } catch(e){}
+
+  document.getElementById('u-avatar').textContent = avatar;
+  document.getElementById('u-name').textContent   = name;
+  document.getElementById('u-date').textContent   = 'Datum: ' + date;
+  document.title = 'Urkunde – ' + name;
+
+  // Stats
+  document.getElementById('u-stats').innerHTML = `
+    <div class="u-stat">
+      <div class="u-stat-val">${pts.toLocaleString('de-DE')}</div>
+      <div class="u-stat-label">Punkte</div>
+    </div>
+    <div class="u-stat">
+      <div class="u-stat-val">${acc}%</div>
+      <div class="u-stat-label">Trefferquote</div>
+    </div>
+    <div class="u-stat">
+      <div class="u-stat-val">${topics.length}</div>
+      <div class="u-stat-label">Kategorien</div>
+    </div>
+  `;
+
+  // Kategorien
+  document.getElementById('u-topics').innerHTML = topics.map(t => `
+    <div class="u-topic">
+      <div class="u-topic-icon">${t.icon}</div>
+      <div class="u-topic-name">${t.name}</div>
+      <div class="u-topic-acc">${t.acc}% Treffer</div>
+      <div class="u-topic-check">${t.done ? '✅' : '⬜'}</div>
+    </div>
+  `).join('');
+
+  // Speed-Zeiten
+  if (speeds.length > 0) {
+    document.getElementById('u-speeds-wrap').style.display = '';
+    document.getElementById('u-speeds').innerHTML = speeds.map(s => `
+      <div class="u-speed">
+        <div class="u-speed-label">${s.label}</div>
+        <div class="u-speed-val">⚡ ${fmtTime(s.ms)}</div>
+      </div>
+    `).join('');
+  }
+}
+
+init();
+</script>
+</body>
+</html>

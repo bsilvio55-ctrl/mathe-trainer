@@ -1,0 +1,53 @@
+/* data/pct.js — Prozentrechnen mit Generatoren */
+const DB_PCT = [
+  // ══ STUFE 1 — Gefühl für Prozent ════════════════════════════
+  { type:'pct_basic', stufe:1, gen:()=>{ const b=pick([100,200,50,20,40,80]); return { format:'mc4', text:`10% von ${b} — wie viel?`, answer:String(b/10), choices:[String(b/10),String(b),String(b*10),String(b/2)], hintFull:'10% = durch 10 teilen.', hintShort:'10% = ÷ 10.' }; } },
+  { type:'pct_basic', stufe:1, gen:()=>{ const b=pick([20,40,60,80,100,120,200]); return { format:'mc4', text:`50% von ${b} — wie viel?`, answer:String(b/2), choices:[String(b/2),String(b),String(b*2),String(b/4)], hintFull:'50% = Hälfte = durch 2 teilen.', hintShort:'50% = ÷ 2.' }; } },
+  { type:'pct_basic', stufe:1, gen:()=>{ const b=pick([20,40,60,80,100,120,200]); return { format:'mc4', text:`25% von ${b} — wie viel?`, answer:String(b/4), choices:[String(b/4),String(b),String(b/2),String(b*4)], hintFull:'25% = ein Viertel = durch 4 teilen.', hintShort:'25% = ÷ 4.' }; } },
+  { type:'pct_basic', stufe:1, format:'mc4', text:'100% von 37 — wie viel?', answer:'37', choices:['37','3','100','370'], hintFull:'100% = alles — der Wert bleibt unverändert.', hintShort:'100% = alles.' },
+  { type:'pct_basic', stufe:1, format:'mc4', text:'0% von 500 — wie viel?', answer:'0', choices:['0','5','50','500'], hintFull:'0% = kein Anteil — immer 0.', hintShort:'0% = 0.' },
+  { type:'pct_basic', stufe:1, gen:()=>{ const b=pick([20,40,60,80,100,150]); return { format:'mc4', text:`50% von ${b} — wie viel?`, answer:String(b/2), choices:[String(b/2),String(b/4),String(b),String(b*2)], hintFull:'50% = Hälfte.', hintShort:'÷ 2.' }; } },
+  { type:'pct_basic', stufe:1, format:'mc', text:'Was bedeutet „Prozent"?', answer:'Von 100', choices:['Von 100','Von 1000','Von 10'], hintFull:'„Pro Cent" = pro Hundert.', hintShort:'Prozent = von 100.' },
+  { type:'pct_basic', stufe:1, gen:()=>{ const b=pick([100,200,300,400,500]); return { format:'mc4', text:`1% von ${b} — wie viel?`, answer:String(b/100), choices:[String(b/100),String(b/10),String(b),String(b*100)], hintFull:'1% = durch 100 teilen.', hintShort:'1% = ÷ 100.' }; } },
+
+  // ══ STUFE 2 — Grundwerte ════════════════════════════════════
+  { type:'pct_key', stufe:2, gen:()=>{ const b=pick([100,200,300,400,500,600,800,1000]); return { format:'input', text:`10% von ${b} — wie viel?`, answer:b/10, hintFull:'10% = durch 10 teilen.', hintShort:'10% = ÷ 10.' }; } },
+  { type:'pct_key', stufe:2, gen:()=>{ const b=pick([40,80,120,160,200,400,800]); return { format:'input', text:`25% von ${b} — wie viel?`, answer:b/4, hintFull:'25% = ein Viertel. Teile durch 4.', hintShort:'25% = ÷ 4.' }; } },
+  { type:'pct_key', stufe:2, gen:()=>{ const b=pick([20,40,60,80,100,140,200,250,300]); return { format:'input', text:`50% von ${b} — wie viel?`, answer:b/2, hintFull:'50% = Hälfte. Teile durch 2.', hintShort:'50% = ÷ 2.' }; } },
+  { type:'pct_key', stufe:2, gen:()=>{ const b=pick([100,200,300,400,500,600]); return { format:'input', text:`1% von ${b} — wie viel?`, answer:b/100, hintFull:'1% = durch 100 teilen.', hintShort:'1% = ÷ 100.' }; } },
+  { type:'pct_key', stufe:2, format:'mc4', text:'Welche Rechnung ergibt 10%?', answer:'Durch 10 teilen', choices:['Durch 10 teilen','Mit 10 mult.','Durch 100 teilen','Durch 5 teilen'], hintFull:'10% = ein Zehntel.', hintShort:'10% = ÷ 10.' },
+
+  // ══ STUFE 3 — Zerlegen ════════════════════════════════════════
+  { type:'pct_split', stufe:3, gen:()=>{ const b=pick([100,200,300,400,500]); return { format:'input', text:`15% von ${b} — wie viel?\n(Tipp: 10% + 5%)`, answer:b*15/100, hintFull:'10% berechnen (÷10), dann Hälfte davon (=5%). Beides addieren.', hintShort:'15% = 10% + 5%.' }; } },
+  { type:'pct_split', stufe:3, gen:()=>{ const b=pick([50,60,70,80,90,100,120]); return { format:'input', text:`30% von ${b} — wie viel?`, answer:b*30/100, hintFull:'10% berechnen (÷10), dann dreimal nehmen.', hintShort:'30% = 3 × 10%.' }; } },
+  { type:'pct_split', stufe:3, gen:()=>{ const b=pick([50,100,150,200,250]); return { format:'input', text:`20% von ${b} — wie viel?`, answer:b/5, hintFull:'10% berechnen (÷10), dann verdoppeln.', hintShort:'20% = 2 × 10%.' }; } },
+  { type:'pct_split', stufe:3, gen:()=>{ const b=pick([50,100,150,200,250,300]); return { format:'mc4', text:`40% von ${b} — wie viel?`, answer:String(b*2/5), choices:[String(b*2/5),String(b/10),String(b/4),String(b*4/10+5)], hintFull:'10% berechnen (÷10), dann viermal nehmen.', hintShort:'40% = 4 × 10%.' }; } },
+  { type:'pct_split', stufe:3, gen:()=>{ const b=pick([100,200,300,400,500]); return { format:'mc4', text:`35% von ${b} — wie viel?`, answer:String(b*35/100), choices:[String(b*35/100),String(b*30/100),String(b*40/100),String(b*35/10)], hintFull:'30% + 5% = 3×10% + halbes 10%.', hintShort:'35% = 30% + 5%.' }; } },
+
+  // ══ STUFE 4 — Rückwärts ══════════════════════════════════════
+  { type:'pct_reverse', stufe:4, gen:()=>{ const r=pick([10,15,20,25,30,40,50]); const whole=pick([40,60,80,100,120,160,200]); const part=whole*r/100; return { format:'input', text:`${r}% von einer Zahl sind ${part}.\nWie viel sind 100%?`, answer:whole, hintFull:`Wie oft passt ${r}% in 100%? So oft nimmst du ${part}.`, hintShort:`${r}% × ? = 100%.` }; } },
+  { type:'pct_reverse', stufe:4, gen:()=>{ const whole=pick([40,60,80,100,120,200]); const part=whole/2; return { format:'input', text:`50% von einer Zahl sind ${part}.\nWie viel sind 100%?`, answer:whole, hintFull:'Die Hälfte ist bekannt. Verdopple sie.', hintShort:'Hälfte × 2 = Ganzes.' }; } },
+  { type:'pct_reverse', stufe:4, gen:()=>{ const whole=pick([40,60,80,100,120,160,200]); const part=whole/4; return { format:'mc4', text:`25% sind ${part} — wie viel sind 100%?`, answer:String(whole), choices:[String(whole),String(part*2),String(part*8),String(whole/2)], hintFull:'Ein Viertel ist bekannt. Vier Viertel = Ganzes.', hintShort:'×4 = Ganzes.' }; } },
+  { type:'pct_reverse', stufe:4, gen:()=>{ const whole=pick([60,80,100,120,150,200]); const part=whole/10; return { format:'mc4', text:`10% sind ${part} — wie viel sind 100%?`, answer:String(whole), choices:[String(whole),String(part*100),String(part),String(whole/10)], hintFull:'10% × 10 = 100%. Multipliziere mit 10.', hintShort:'×10 = Ganzes.' }; } },
+
+  // ══ STUFE 5 — Alltag ══════════════════════════════════════════
+  { type:'pct_real', stufe:5, gen:()=>{ const price=pick([20,30,40,50,60,80,100,120,150,200]); const pct=pick([10,20,25,50]); return { format:'input', text:`${pct}% Rabatt auf einen Artikel für ${price} €.\nWie viel sparst du?`, answer:price*pct/100, hintFull:`${pct}% berechnen und das ist deine Ersparnis.`, hintShort:`${pct}% von ${price} €.` }; } },
+  { type:'pct_real', stufe:5, gen:()=>{ const price=pick([20,30,40,50,80,100]); const pct=pick([10,20,25]); const save2=price*pct/100; return { format:'input', text:`${pct}% Rabatt auf ${price} €.\nWas kostet es danach?`, answer:price-save2, hintFull:`Erst ${pct}% berechnen, dann vom Preis abziehen.`, hintShort:`Preis − ${pct}%.` }; } },
+  { type:'pct_real', stufe:5, gen:()=>{ const bill=pick([20,30,40,50,60,80]); return { format:'input', text:`10% Trinkgeld auf ${bill} €.\nWie viel gibst du?`, answer:bill/10, hintFull:'10% = durch 10 teilen.', hintShort:'10% = ÷ 10.' }; } },
+  { type:'pct_real', stufe:5, gen:()=>{ const kg=pick([200,400,500,800,1000]); const pct=pick([10,25,50]); return { format:'input', text:`${pct}% von ${kg} g Mehl.\nWie viele Gramm?`, answer:kg*pct/100, hintFull:`${pct}% von ${kg} g berechnen.`, hintShort:`${pct}% = ÷ ${100/pct}.` }; } },
+  { type:'pct_real', stufe:5, gen:()=>{ const km=pick([10,20,40,100]); const pct=pick([10,25,50]); return { format:'input', text:`Ein Wanderweg ist ${km} km lang.\nDu hast ${pct}% geschafft.\nWie weit bist du gegangen?`, answer:km*pct/100, hintFull:`${pct}% von ${km} km berechnen.`, hintShort:`${pct}% von ${km} km.` }; } },
+
+  // ══ STUFE 6 — Veränderung ════════════════════════════════════
+  { type:'pct_change', stufe:6, gen:()=>{ const base=pick([50,60,80,100,120,150,200]); const pct=pick([10,20,25,50]); return { format:'input', text:`+${pct}% auf ${base} — neuer Wert?`, answer:base+base*pct/100, hintFull:`${pct}% von ${base} berechnen, dann addieren.`, hintShort:`Basis + ${pct}%.` }; } },
+  { type:'pct_change', stufe:6, gen:()=>{ const base=pick([60,80,100,120,150,200]); const pct=pick([10,20,25,50]); return { format:'input', text:`−${pct}% von ${base} — neuer Wert?`, answer:base-base*pct/100, hintFull:`${pct}% von ${base} berechnen, dann subtrahieren.`, hintShort:`Basis − ${pct}%.` }; } },
+  { type:'pct_change', stufe:6, format:'mc4', text:'+10% auf 200, dann −20%.\nEndwert?', answer:'176', choices:['176','180','160','200'], hintFull:'Schritt 1: +10% auf 200 = 220. Schritt 2: −20% von 220 (nicht von 200!).', hintShort:'Basis ändert sich!' },
+  { type:'pct_change', stufe:6, format:'mc4', text:'−50% auf 200, dann +50%.\nEndwert?', answer:'150', choices:['150','200','100','250'], hintFull:'Schritt 1: 200 ÷ 2 = 100. Schritt 2: +50% von 100 (nicht von 200!).', hintShort:'Basis ändert sich!' },
+
+  // ══ STUFE 7 — Denkfallen ══════════════════════════════════════
+  { type:'pct_trap', stufe:7, format:'mc', text:'+10% dann −10% auf 100 €.\nWieder 100 €?', answer:'Nein, 99 €', choices:['Ja, 100 €','Nein, 99 €','Nein, 110 €'], hintFull:'Die Basis ändert sich nach dem ersten Schritt.', hintShort:'Basis ändert sich!' },
+  { type:'pct_trap', stufe:7, format:'mc', text:'Was ist mehr: 25% von 80 oder 50% von 30?', answer:'25% von 80', choices:['25% von 80','50% von 30','Gleich viel'], hintFull:'Berechne beide separat, dann vergleiche.', hintShort:'Beide ausrechnen.' },
+  { type:'pct_trap', stufe:7, format:'mc', text:'10% von 200 oder 20% von 100?', answer:'Gleich viel', choices:['10% von 200','20% von 100','Gleich viel'], hintFull:'Berechne beide — überraschend?', hintShort:'Beide ausrechnen.' },
+  { type:'pct_trap', stufe:7, gen:()=>{ const base=pick([80,100,120,150,200]); return { format:'input', text:`Nach 20% Rabatt auf ${base} €\n— wie viel bleibt?`, answer:base-base*0.2, hintFull:'20% berechnen und abziehen.', hintShort:'Basis − 20%.' }; } },
+  { type:'pct_trap', stufe:7, format:'mc4', text:'+100% auf 50 — Endwert?', answer:'100', choices:['100','150','50','200'], hintFull:'+100% = verdoppeln.', hintShort:'+100% = ×2.' },
+  { type:'pct_trap', stufe:7, format:'mc', text:'Ein Preis steigt um 100%.\nDas bedeutet:', answer:'Der Preis verdoppelt sich', choices:['Der Preis verdoppelt sich','Preis steigt auf 100 €','Preis + 1 €'], hintFull:'+100% = denselben Betrag nochmal draufzählen.', hintShort:'+100% = ×2.' },
+];
